@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Draw &amp; Physics World</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Outfit:wght@300;400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════
+       PAGE 1 — DRAWING STUDIO
+  ════════════════════════════════════════ -->
+  <div class="page" id="pg-draw">
+
+    <canvas id="draw-canvas"></canvas>
+    <canvas id="trail-canvas"></canvas>
+
+    <div class="page-label" id="draw-label">
+      <h1>Draw</h1>
+      <p>Create · Express · Launch</p>
+    </div>
+
+    <div id="cursor-indicator" aria-hidden="true"></div>
+
+    <aside class="draw-panel glass" aria-label="Drawing controls">
+
+      <div class="panel-badge">Studio</div>
+
+      <div class="ctrl-group">
+        <span class="ctrl-label">Color</span>
+        <div class="color-grid" id="color-grid" role="radiogroup" aria-label="Color palette"></div>
+      </div>
+
+      <hr class="sep" />
+
+      <div class="ctrl-group">
+        <span class="ctrl-label">Brush Size</span>
+        <div class="range-row">
+          <input type="range" id="sz-range" min="1" max="48" value="5" step="1" aria-label="Brush size" />
+          <span class="range-num" id="sz-val" aria-live="polite">5</span>
+        </div>
+      </div>
+
+      <div class="ctrl-group">
+        <span class="ctrl-label">Opacity</span>
+        <div class="range-row">
+          <input type="range" id="op-range" min="10" max="100" value="100" step="1" aria-label="Brush opacity" />
+          <span class="range-num" id="op-val" aria-live="polite">100</span>
+        </div>
+      </div>
+
+      <hr class="sep" />
+
+      <button class="btn" id="btn-eraser">⌫&nbsp; Eraser</button>
+      <button class="btn" id="btn-clear">✕&nbsp; Clear Canvas</button>
+      <button class="btn" id="btn-save">↓&nbsp; Save PNG</button>
+
+      <hr class="sep" />
+
+      <button class="btn btn-launch" id="btn-launch">◈&nbsp; PHYSICS WORLD</button>
+
+    </aside>
+
+    <p class="hint" id="draw-hint" aria-hidden="true">Start drawing to bring the canvas to life</p>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════
+       PAGE 2 — PHYSICS WORLD
+  ════════════════════════════════════════ -->
+  <div class="page hidden" id="pg-phys">
+
+    <canvas id="star-bg"></canvas>
+    <canvas id="physics-canvas"></canvas>
+
+    <div class="phys-label" aria-live="polite">
+      <h1>Physics World</h1>
+      <p id="particle-info">— particles</p>
+    </div>
+
+    <nav class="physics-hud glass" aria-label="Physics controls">
+      <button class="hud-btn c-back"  id="btn-back">← Draw</button>
+      <button class="hud-btn c-grav on" id="btn-grav">↓ Gravity</button>
+      <button class="hud-btn c-slow"  id="btn-slow">◎ Slow-Mo</button>
+      <button class="hud-btn c-reset" id="btn-reset">↺ Reset</button>
+    </nav>
+
+  </div>
+
+
+  <!-- ── Scripts (order matters: utils → draw → physics → main) ── -->
+  <script src="utils.js"></script>
+  <script src="draw.js"></script>
+  <script src="physics.js"></script>
+  <script src="main.js"></script>
+
+</body>
+</html>

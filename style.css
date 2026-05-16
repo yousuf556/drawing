@@ -1,0 +1,437 @@
+/* ═══════════════════════════════════════════════════
+   DRAW & PHYSICS WORLD — Main Stylesheet
+   style.css
+════════════════════════════════════════════════════ */
+
+/* ── CSS Custom Properties ────────────────────────── */
+:root {
+  --bg:            #06060e;
+  --glass-bg:      rgba(255, 255, 255, 0.042);
+  --glass-border:  rgba(255, 255, 255, 0.09);
+  --glass-inset:   rgba(0, 0, 0, 0.3);
+
+  --neon-cyan:     #00f0ff;
+  --neon-pink:     #ff2d6b;
+  --neon-purple:   #b366ff;
+  --neon-amber:    #ffbb33;
+
+  --text-dim:      rgba(255, 255, 255, 0.22);
+  --text-muted:    rgba(255, 255, 255, 0.38);
+  --text-mid:      rgba(255, 255, 255, 0.60);
+  --text-full:     #ffffff;
+
+  --sep-line:      rgba(255, 255, 255, 0.07);
+  --panel-width:   188px;
+  --panel-right:   22px;
+  --radius-panel:  22px;
+  --radius-btn:    12px;
+  --radius-swatch: 9px;
+
+  --font-ui:       'Outfit', sans-serif;
+  --font-mono:     'Space Mono', monospace;
+
+  --transition-fast: .18s ease;
+  --transition-mid:  .28s ease;
+  --transition-page: .65s ease;
+}
+
+/* ── Reset ────────────────────────────────────────── */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text-full);
+  font-family: var(--font-ui);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* ── Page System ──────────────────────────────────── */
+.page {
+  position: fixed;
+  inset: 0;
+  transition:
+    opacity   var(--transition-page),
+    transform var(--transition-page);
+}
+
+.page.hidden {
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0.97);
+}
+
+/* ── Canvases ─────────────────────────────────────── */
+canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+#draw-canvas  { z-index: 2; cursor: crosshair; }
+#trail-canvas { z-index: 1; pointer-events: none; }
+
+#star-bg        { z-index: 0; }
+#physics-canvas { z-index: 1; }
+
+/* ── Glassmorphism Base ───────────────────────────── */
+.glass {
+  backdrop-filter: blur(28px) saturate(200%);
+  -webkit-backdrop-filter: blur(28px) saturate(200%);
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-panel);
+  box-shadow:
+    0 0 0 1px var(--glass-inset) inset,
+    0 24px 48px rgba(0, 0, 0, 0.4);
+}
+
+
+/* ══════════════════════════════════════════════════
+   PAGE 1 — DRAWING STUDIO
+══════════════════════════════════════════════════ */
+
+/* Page title */
+.page-label {
+  position: fixed;
+  top: 28px;
+  left: 36px;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.page-label h1 {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 4px;
+  color: var(--text-dim);
+  text-transform: uppercase;
+}
+
+.page-label p {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.10);
+  letter-spacing: 2px;
+  margin-top: 5px;
+}
+
+/* Cursor ring */
+#cursor-indicator {
+  position: fixed;
+  pointer-events: none;
+  z-index: 20;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.4);
+  transform: translate(-50%, -50%);
+  transition:
+    width  .12s ease,
+    height .12s ease,
+    border-color .12s ease,
+    background   .12s ease;
+  mix-blend-mode: exclusion;
+}
+
+/* Draw Control Panel */
+.draw-panel {
+  position: fixed;
+  right: var(--panel-right);
+  top: 50%;
+  transform: translateY(-50%);
+  width: var(--panel-width);
+  padding: 22px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  z-index: 10;
+}
+
+/* Panel badge */
+.panel-badge {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 3.5px;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  text-align: center;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--sep-line);
+}
+
+/* Control group */
+.ctrl-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ctrl-label {
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+/* Color Swatches */
+.color-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 7px;
+}
+
+.swatch {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: var(--radius-swatch);
+  cursor: pointer;
+  border: 2px solid transparent;
+  transition:
+    transform      var(--transition-fast),
+    box-shadow     var(--transition-fast),
+    border-color   var(--transition-fast);
+  position: relative;
+  overflow: hidden;
+}
+
+.swatch:hover {
+  transform: scale(1.2);
+}
+
+.swatch.active {
+  border-color: rgba(255, 255, 255, 0.85);
+  box-shadow: 0 0 14px var(--swatch-color, #fff);
+}
+
+.swatch input[type="color"] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  width: 100%;
+  height: 100%;
+}
+
+/* Range Sliders */
+.range-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+input[type="range"] {
+  flex: 1;
+  -webkit-appearance: none;
+  appearance: none;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.13);
+  border-radius: 10px;
+  outline: none;
+  cursor: pointer;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 15px;
+  height: 15px;
+  background: var(--neon-cyan);
+  border-radius: 50%;
+  cursor: pointer;
+  box-shadow: 0 0 10px rgba(0, 240, 255, 0.55);
+  transition: box-shadow var(--transition-fast);
+}
+
+input[type="range"]::-webkit-slider-thumb:hover {
+  box-shadow: 0 0 18px rgba(0, 240, 255, 0.8);
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 15px;
+  height: 15px;
+  background: var(--neon-cyan);
+  border-radius: 50%;
+  border: none;
+  cursor: pointer;
+  box-shadow: 0 0 10px rgba(0, 240, 255, 0.55);
+}
+
+.range-num {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--neon-cyan);
+  min-width: 24px;
+  text-align: right;
+}
+
+/* Separator */
+.sep {
+  border: none;
+  height: 1px;
+  background: var(--sep-line);
+}
+
+/* Standard Buttons */
+.btn {
+  padding: 10px 12px;
+  border-radius: var(--radius-btn);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-mid);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.8px;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  text-align: center;
+  width: 100%;
+}
+
+.btn:hover {
+  background: rgba(255, 255, 255, 0.10);
+  border-color: rgba(255, 255, 255, 0.20);
+  color: var(--text-full);
+  transform: translateY(-1px);
+}
+
+.btn:active {
+  transform: translateY(0);
+}
+
+.btn.toggled {
+  background: rgba(255, 100, 100, 0.14);
+  border-color: rgba(255, 100, 100, 0.42);
+  color: #ff7a7a;
+  box-shadow: 0 0 16px rgba(255, 80, 80, 0.18);
+}
+
+/* Launch button */
+.btn-launch {
+  background: rgba(0, 240, 255, 0.08);
+  border-color: rgba(0, 240, 255, 0.28);
+  color: var(--neon-cyan);
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  font-size: 11px;
+  padding: 13px 12px;
+  box-shadow: 0 0 22px rgba(0, 240, 255, 0.07);
+}
+
+.btn-launch:hover {
+  background: rgba(0, 240, 255, 0.20);
+  border-color: rgba(0, 240, 255, 0.55);
+  box-shadow: 0 0 32px rgba(0, 240, 255, 0.25);
+  color: var(--text-full);
+}
+
+/* Hint text */
+.hint {
+  position: fixed;
+  bottom: 100px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.18);
+  letter-spacing: 2px;
+  z-index: 10;
+  pointer-events: none;
+  font-family: var(--font-mono);
+  transition: opacity 1.5s ease;
+}
+
+
+/* ══════════════════════════════════════════════════
+   PAGE 2 — PHYSICS WORLD
+══════════════════════════════════════════════════ */
+
+/* Physics page title */
+.phys-label {
+  position: fixed;
+  top: 28px;
+  left: 36px;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.phys-label h1 {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 4px;
+  color: rgba(179, 102, 255, 0.55);
+  text-transform: uppercase;
+}
+
+.phys-label p {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.20);
+  letter-spacing: 2px;
+  margin-top: 6px;
+}
+
+/* Physics HUD bar */
+.physics-hud {
+  position: fixed;
+  bottom: 28px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  z-index: 10;
+}
+
+/* HUD Buttons */
+.hud-btn {
+  padding: 10px 18px;
+  border-radius: var(--radius-btn);
+  border: 1px solid;
+  background: rgba(255, 255, 255, 0.04);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.8px;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  white-space: nowrap;
+}
+
+.hud-btn:hover  { filter: brightness(1.35); transform: translateY(-1px); }
+.hud-btn:active { transform: translateY(0); }
+
+/* HUD color variants */
+.hud-btn.c-back {
+  color: var(--neon-cyan);
+  border-color: rgba(0, 240, 255, 0.28);
+  background: rgba(0, 240, 255, 0.07);
+}
+
+.hud-btn.c-grav {
+  color: var(--neon-purple);
+  border-color: rgba(179, 102, 255, 0.28);
+  background: rgba(179, 102, 255, 0.07);
+}
+.hud-btn.c-grav.on {
+  background: rgba(179, 102, 255, 0.20);
+  border-color: rgba(179, 102, 255, 0.55);
+  box-shadow: 0 0 14px rgba(179, 102, 255, 0.30);
+}
+
+.hud-btn.c-slow {
+  color: var(--neon-amber);
+  border-color: rgba(255, 187, 51, 0.28);
+  background: rgba(255, 187, 51, 0.07);
+}
+.hud-btn.c-slow.on {
+  background: rgba(255, 187, 51, 0.20);
+  border-color: rgba(255, 187, 51, 0.55);
+  box-shadow: 0 0 14px rgba(255, 187, 51, 0.25);
+}
+
+.hud-btn.c-reset {
+  color: var(--text-mid);
+  border-color: rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+}
